@@ -41,4 +41,4 @@ $("create").onclick=async()=>{try{status("Tworzę pokój…");const r=await fetc
 $("join").onclick=()=>{const c=$("codeInput").value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(c)){status("Wpisz poprawny kod: 6 znaków.");return}connect(c,false)};
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);$("roomStatus").textContent="Kod skopiowany — wyślij go znajomym."}catch{$("roomStatus").textContent="Kod pokoju: "+roomCode}};
 $("leave").onclick=()=>{if(ws)ws.close();$("room").classList.add("hidden");$("home").classList.remove("hidden");status("Opuściłeś pokój.")};
-</script></body></html>
+</script></body></html><script src="karty.js"></script>
