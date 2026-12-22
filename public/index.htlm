@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#245b35"><title>Śląski Skat — pokój online</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px 16px;background:#f2eee4;color:#202820;font:16px system-ui;max-width:620px;margin:auto}h1{font-size:25px}p{line-height:1.45}.panel{background:white;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 2px 9px #0001}input{width:100%;padding:13px;border:1px solid #999;border-radius:9px;font:inherit;margin:7px 0 12px}button{background:#245b35;color:white;border:0;border-radius:9px;padding:12px 16px;font:inherit;font-weight:650;margin:4px 4px 4px 0}button.alt{background:#fff;color:#245b35;border:1px solid #245b35}.muted{color:#5d685e;font-size:14px}.code{font-size:30px;font-weight:800;letter-spacing:5px}.players{padding-left:20px;line-height:1.8}.status{padding:10px;border-radius:9px;background:#edf5ee;margin-top:12px}.hidden{display:none}
+</style></head><body>
+<h1>♠ Śląski Skat — pokój online</h1>
+<p>Etap 1: tworzenie prywatnego pokoju i dołączanie znajomych. W kolejnym etapie dołączymy rozdawanie kart, licytację i rozgrywkę.</p>
+<section class="panel" id="home">
+<label>Twoja nazwa</label><input id="name" maxlength="18" placeholder="np. Wojtek">
+<button id="create">Utwórz pokój</button>
+<hr style="border:0;border-top:1px solid #ddd;margin:18px 0">
+<label>Kod pokoju</label><input id="codeInput" maxlength="6" placeholder="6 znaków" autocapitalize="characters">
+<button class="alt" id="join">Dołącz do pokoju</button>
+<div class="muted" id="status"></div>
+</section>
+<section class="panel hidden" id="room">
+<div class="muted">KOD PRYWATNEGO POKOJU</div><div class="code" id="code"></div>
+<button class="alt" id="copy">Kopiuj kod</button>
+<div class="status" id="roomStatus">Łączenie…</div>
+<h3>Gracze</h3><ol class="players" id="players"></ol>
+<p class="muted">Wolne miejsca: po rozpoczęciu następnego etapu będą automatycznie zajmowane przez komputerowych graczy.</p>
+<button id="leave" class="alt">Opuść pokój</button>
+</section>
+<script>
+let ws=null, roomCode="", myName="";
+const $=id=>document.getElementById(id);
+function status(s){$("status").textContent=s}
+function connect(code,create){
+ myName=$("name").value.trim()||"Gracz"; roomCode=code;
+ const proto=location.protocol==="https:"?"wss":"ws";
+ ws=new WebSocket(`${proto}://${location.host}/room/${roomCode}?name=${encodeURIComponent(myName)}${create?"&host=1":""}`);
+ ws.onopen=()=>{ $("home").classList.add("hidden");$("room").classList.remove("hidden");$("code").textContent=roomCode; $("roomStatus").textContent="Połączono z pokojem."; };
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
+  if(m.type==="state"){ $("players").innerHTML="";m.players.forEach(p=>{const li=document.createElement("li");li.textContent=p.name+(p.host?" (gospodarz)":"");$("players").appendChild(li)});$("roomStatus").textContent=`W pokoju: ${m.players.length}/3 graczy.`;}
+  if(m.type==="error")$("roomStatus").textContent=m.message;
+ };
+ ws.onerror=()=>status("Błąd połączenia. Sprawdź adres wdrożonej strony.");
+ ws.onclose=()=>{if(!$("room").classList.contains("hidden"))$("roomStatus").textContent="Połączenie zakończone.";};
+}
+$("create").onclick=async()=>{try{status("Tworzę pokój…");const r=await fetch("/api/create",{method:"POST"});const d=await r.json();if(!r.ok)throw Error(d.error||"Błąd");connect(d.code,true)}catch(e){status("Nie udało się utworzyć pokoju: "+e.message)}};
+$("join").onclick=()=>{const c=$("codeInput").value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(c)){status("Wpisz poprawny kod: 6 znaków.");return}connect(c,false)};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);$("roomStatus").textContent="Kod skopiowany — wyślij go znajomym."}catch{$("roomStatus").textContent="Kod pokoju: "+roomCode}};
+$("leave").onclick=()=>{if(ws)ws.close();$("room").classList.add("hidden");$("home").classList.remove("hidden");status("Opuściłeś pokój.")};
+</script></body></html>
