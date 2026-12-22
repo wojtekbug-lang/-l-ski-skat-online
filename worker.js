@@ -32,12 +32,23 @@ export class Room {
   const pair=new WebSocketPair(), client=pair[0], server=pair[1]; server.accept();
   const id=crypto.randomUUID();
   this.sessions.set(id,{ws:server,name,host});
-  server.addEventListener("message",ev=>{try{const m=JSON.parse(ev.data);if(m.type==="ping")server.send(JSON.stringify({type:"pong"}));}catch{}});
+  server.addEventListener("message",ev=>{try{const m=JSON.parse(ev.data);if(m.type==="ping")server.send(JSON.stringify({type:"pong"}));if(m.type==="deal")this.deal(id);}catch{}});
   const remove=()=>{this.sessions.delete(id);this.broadcast();};
   server.addEventListener("close",remove);server.addEventListener("error",remove);
   server.send(JSON.stringify({type:"welcome",id}));
   this.broadcast();
   return new Response(null,{status:101,webSocket:client});
+ }
+ deal(from) {
+  if (from!==this.sessions.keys().next().value) {
+   this.sessions.get(from)?.ws.send(JSON.stringify({type:"error",message:"Rozdawać może tylko gospodarz."}));
+   return;
+  }
+  const deck=Array.from({length:32},(_,i)=>i), r=new Uint32Array(32);
+  crypto.getRandomValues(r);
+  for(let i=31;i>0;i--){const j=r[i]%(i+1);[deck[i],deck[j]]=[deck[j],deck[i]];}
+  let n=0;
+  for(const x of this.sessions.values()){x.ws.send(JSON.stringify({type:"hand",cards:deck.slice(n,n+10)}));n+=10;}
  }
  broadcast() {
   const players=[...this.sessions.values()].map(x=>({name:x.name,host:x.host}));
