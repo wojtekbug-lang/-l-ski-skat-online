@@ -1,6 +1,6 @@
 (()=>{
 const S=[["🌰","Żołędzie","#6d4c1d"],["🍃","Zielone","#2e7d32"],["♥","Serca","#c62828"],["🔔","Dzwonki","#a06a00"]];
-const R=["7","8","9","Wyżnik","Król","10","As","Dupek"], G=["Żołędzie","Zielone","Serca","Dzwonki","Grand","Null","Null otwarty"];
+const R=["7","8","9","Dama","Król","10","As","Dupek"], G=["Żołędzie","Zielone","Serca","Dzwonki","Grand","Null","Null otwarty"];
 const $=i=>document.getElementById(i);
 const box=document.createElement("div");
 box.innerHTML='<button id="deal">Rozdaj karty</button><div id="info" class="status"></div><div id="act"></div><div id="scores" class="muted"></div><div id="open" style="display:flex;flex-wrap:wrap;gap:6px"></div><h3>Stół</h3><div id="table" style="display:flex;gap:6px;min-height:90px"></div><h3>Twoje karty</h3><div id="hand" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0"></div>';
