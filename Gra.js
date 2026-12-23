@@ -1,4 +1,4 @@
-import {Room} from "./room.js";
+import {Room} from "./Room.js";
 export {Room};
 const PT=[0,0,0,3,4,10,11,2];
 Object.assign(Room.prototype, {
